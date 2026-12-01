@@ -1,0 +1,10 @@
+chequeo,resultado,valor,que mide,resultado (solo 5 clases nuevas),valor (solo 5 clases nuevas)
+forma de los parches,OK,"(13, 64, 64) vs (13, 64, 64)","13 bandas, 64x64",OK,"(13, 64, 64) vs (13, 64, 64)"
+class_id = label_map de EuroSAT,OK,idénticos,el orden de clases del config coincide con el del dataset de entrenamiento,OK,idénticos
+class_id del indice argentino,OK,,cada parche lleva el id de su clase,OK,
+banda atmosférica B1: mediana,OK,EuroSAT 1323 | Arg 1349,"las bandas atmosféricas casi no dependen de la cobertura: si coinciden, misma escala y nivel L1C",OK,EuroSAT 1374 | Arg 1458
+banda atmosférica B9: mediana,OK,EuroSAT 718 | Arg 728,"las bandas atmosféricas casi no dependen de la cobertura: si coinciden, misma escala y nivel L1C (B9 varía con la humedad)",OK,EuroSAT 538 | Arg 699
+banda atmosférica B10: mediana,OK,EuroSAT 12 | Arg 12,"las bandas atmosféricas casi no dependen de la cobertura: si coinciden, misma escala y nivel L1C",ATENCION,EuroSAT 11 | Arg 13
+orden de bandas (correlaciones),OK,actual 0.063 | B8A en 9: 0.218 | azar 0.345,la estructura de correlación entre bandas es la de EuroSAT solo con el orden actual,OK,actual 0.064 | B8A en 9: 0.222 | azar 0.320
+remuestreo: no es vecino más cercano,OK,EuroSAT 0.29 | Arg 0.27,en ambos las bandas de 20 m están interpoladas,OK,EuroSAT 0.31 | Arg 0.27
+remuestreo: nitidez de bandas de 20 m,ATENCION,EuroSAT 0.161 | Arg 0.288 (x1.79),contenido de alta frecuencia relativo a B8; muy distinto sugiere otro método de interpolación,ATENCION,EuroSAT 0.150 | Arg 0.294 (x1.96)

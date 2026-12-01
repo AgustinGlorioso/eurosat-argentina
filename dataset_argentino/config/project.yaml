@@ -1,0 +1,184 @@
+project:
+  name: "eurosat_argentina_geographic_generalization"
+  version: "0.6.3" # v0.6.2 en project.v0.6.2.yaml; v0.6.1 en project.v0.6.1.yaml; v0.6.0 = clases OSM+WorldCover; v0.5.1 en project.v0.5.1.yaml; v0.1.0 en project.v0.1.0.yaml
+  purpose: "Evaluate geographic generalization of a CNN trained only on EuroSAT-MS"
+
+earth_engine:
+  project: "TU-PROYECTO-GEE" # ID de tu proyecto de Google Cloud con Earth Engine habilitado
+
+imagery:
+  collection: "COPERNICUS/S2_HARMONIZED"
+  start_date: "2024-01-01"
+  end_date_exclusive: "2025-01-01"
+  patch_pixels: 64
+  nominal_resolution_m: 10
+  patch_side_m: 640
+  # Orden verificado por el usuario contra EuroSAT-MS (coincide con torchgeo all_band_names).
+  bands_eurosat_ms_order: [B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B8A]
+  resampling_bands: "bicubic" # decidido; EE no ofrece spline cubico
+  resampling_labels: "nearest" # nunca interpolar codigos de clase
+  grid_crs: "scene_native" # PROPUESTO: evita un remuestreo extra de las bandas de 10 m
+  max_scene_cloud_percent: 10 # prefiltro de escena; NO sustituye la mascara de pixel
+  pixel_cloud_shadow_mask:
+    enabled: true
+    method: "cloud_score_plus" # asset a confirmar en el dry-run
+    asset: "GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED"
+    band: "cs_cdf"
+    min_clear_score: 0.6 # PROVISORIO; fijar antes del piloto
+    max_invalid_fraction: 0.01 # default propuesto, sin objecion del usuario
+
+labels:
+  source: "MapBiomas Argentina Collection 2"
+  # Los PDF de docs/ son de la Coleccion 3; los codigos hoja usados aqui coinciden.
+  collection_asset: "projects/mapbiomas-public/assets/argentina/lulc/collection2/mapbiomas_argentina_collection2_integration_v3"
+  band: "classification_2024"
+  legend_docs: ["docs/MapBiomas-Legend-Codigos.pdf", "docs/MapBiomas-Leyenda-descripciones.pdf"]
+  native_scale_m: 30
+  # Orden alfabetico de las 10 clases de EuroSAT (carpetas del dataset). CONFIRMAR con el orden usado al entrenar.
+  eurosat_class_order: [AnnualCrop, Forest, HerbaceousVegetation, Highway, Industrial, Pasture, PermanentCrop, Residential, River, SeaLake]
+  homogeneity_threshold_default: 0.85
+  classes:
+    Forest:
+      mapbiomas_codes: [3, 4, 6] # cerrado, abierto, inundable; registrar codigo dominante
+      homogeneity_threshold: 0.85
+    HerbaceousVegetation:
+      mapbiomas_codes: [11, 12, 63] # inundable, herbaceas, mosaico arbustos/herbaceas
+      homogeneity_threshold: 0.85
+    Pasture:
+      mapbiomas_codes: [15]
+      homogeneity_threshold: 0.85
+    AnnualCrop:
+      mapbiomas_codes: [19]
+      homogeneity_threshold: 0.60
+    PermanentCrop:
+      mapbiomas_codes: [36]
+      homogeneity_threshold: 0.60
+    # --- Clases sin equivalente MapBiomas fiable (v0.6.0): punto de origen en OpenStreetMap + fracciones medidas en
+    # ESA WorldCover v200 (2021) sobre la huella exacta de 64x64. Criterios fijados antes de ver imagenes (docs/PLAN_5_CLASES_NUEVAS.md).
+    # 'conditions' = todas deben cumplirse; 'fraction_var' = variable que se guarda como class_fraction.
+    River:
+      label_kind: "osm_worldcover"
+      label_source: "OpenStreetMap waterway=river (Geofabrik 2026-11-04) + ESA WorldCover v200"
+      label_year: 2021
+      osm_tag: "waterway=river"
+      fraction_var: "agua"
+      conditions: [{var: "agua", min: 0.11, max: 0.57}] # cuantiles 10-90 % de EuroSAT River
+    SeaLake:
+      label_kind: "osm_worldcover"
+      label_source: "OpenStreetMap natural=water (water=lake|reservoir) (Geofabrik 2026-11-04) + ESA WorldCover v200"
+      label_year: 2021
+      osm_tag: "natural=water;water=lake|reservoir"
+      fraction_var: "agua"
+      conditions: [{var: "agua", min: 0.90}] # EuroSAT SeaLake q10 = 0.95; sin mar abierto (decision del usuario)
+    Highway:
+      label_kind: "osm_worldcover"
+      label_source: "OpenStreetMap highway=motorway (Geofabrik 2026-11-04) + ESA WorldCover v200"
+      label_year: 2021
+      osm_tag: "highway=motorway"
+      fraction_var: "construido"
+      conditions: [{var: "agua", max: 0.10}, {var: "construido", max: 0.50}] # el 0.50 es una estimacion
+    Industrial:
+      label_kind: "osm_worldcover"
+      label_source: "OpenStreetMap landuse=industrial (Geofabrik 2026-11-04) + ESA WorldCover v200"
+      label_year: 2021
+      osm_tag: "landuse=industrial"
+      fraction_var: "construido"
+      conditions: [{var: "construido", min: 0.50}] # estimacion
+      # v0.6.1 (tras el piloto: 5 de 10 rechazados por 'barrio residencial', los rechazados tenian poligonos OSM mas chicos):
+      # el poligono OSM de origen debe medir >= 300 m en su lado mayor (caja envolvente). Derivado de 10 parches: revisar si no mejora.
+      osm_min_side_m: 300
+      # v0.6.2 (tras el v10: 14 de 30 rechazados, 47 %): el parche se re-ancla dentro de +-max_shift_m del punto OSM, en pasos de
+      # step_m, para maximizar la cobertura de la union de poligonos landuse=industrial en la huella 64x64; se exige >= osm_min_cover.
+      # Valores fijados ANTES de calcular con geometria real (docs/PROPUESTA_D_REANCLADO_INDUSTRIAL.md); provisionales (n=30 revisiones).
+      reanchor: {max_shift_m: 320, step_m: 40, osm_min_cover: 0.50}
+    Residential:
+      label_kind: "osm_worldcover"
+      label_source: "OpenStreetMap landuse=residential (Geofabrik 2026-11-04) + ESA WorldCover v200"
+      label_year: 2021
+      osm_tag: "landuse=residential"
+      fraction_var: "construido"
+      conditions: [{var: "construido", min: 0.50}] # estimacion
+  worldcover:
+    asset: "ESA/WorldCover/v200" # ImageCollection de una imagen; banda 'Map'
+    band: "Map"
+    codes: {agua: [80], construido: [50]} # 80 = permanent water bodies, 50 = built-up
+    native_scale_m: 10
+
+regions:
+  version: "regions_v2" # v2 = v1 + CABA en Buenos_Aires; regions_v1 se conserva
+  crs: "EPSG:4326"
+  raw_dir: "geometries/raw"
+  out_dir: "geometries/regions_v2"
+  inner_buffer_m: 600 # el parche tiene semidiagonal 452.55 m
+  simplify_tolerance_m: 100 # margen garantizado = buffer - tolerancia = 500 m > 452.55 m
+  items:
+    - id: "Buenos_Aires"
+      raw_files: ["BuenosAires.json", "CABA.json"]
+      # INDEC: 06 = Buenos Aires, 02 = CABA
+      province_codes: ["06", "02"]
+      pending_provinces: []
+      province_cap_per_class: null
+    - id: "Litoral"
+      raw_file: "Litoral.json"
+      # 22 Chaco, 18 Corrientes, 30 Entre Rios, 34 Formosa, 54 Misiones, 82 Santa Fe
+      province_codes: ["22", "18", "30", "34", "54", "82"]
+      pending_provinces: []
+      province_cap_per_class: 10
+
+sampling:
+  target_accepted_per_class_per_region: 20
+  min_center_distance_km: 10 # tambien entre regiones para la misma clase
+  # v0.6.3: 'Region/Clase' -> distancia minima propia (km). Litoral/Industrial: 0 por decision del usuario (2026-11-06): con 10 km
+  # solo ~9 sitios nuevos eran posibles. Sigue vigente que las huellas de 640 m NO se solapen con ningun parche vigente (reserva_sin_solape);
+  # riesgo declarado: parches de la misma zona industrial pueden quedar cerca y ser casi redundantes. 0 = solo se exige no solapar.
+  min_center_distance_km_overrides: {"Litoral/Industrial": 0}
+  random_seed: 42
+  selection_method: "kmeans_balanced" # reemplaza a "maximin" (sesgo a la periferia; ver docs/SELECTION.md)
+  reserve_factor: 2.0 # lista de reserva ordenada; se extrae solo a demanda
+  pilot_per_class_per_region: 5
+  max_candidates_per_class_region: 1000
+  # Escasez reconocida: el experimento de pool (docs/PILOT.md) mostro que solo hay 5 candidatos (3 con 10 km).
+  # El usuario decidio dejarlo en 3 y mencionarlo en la presentacion.
+  quota_overrides: {"Buenos_Aires/PermanentCrop": 3, "Litoral/SeaLake": 18} # SeaLake Litoral: 18 separados >= 10 km (docs/DISPONIBILIDAD_5_CLASES.md); decision del usuario
+  # Region/Clase -> tope provincial propio (null = sin tope). Litoral/Highway: la autopista de Entre Rios mide 6,7 km; casi todo sale de Santa Fe.
+  province_cap_overrides: {"Litoral/Highway": null}
+  prefilter_margin_overrides: {} # 'Region/Clase': margen. Se usa tras el experimento de pool (docs/PILOT.md)
+  max_patches_per_scene: 2 # por escena y por region x clase; default propuesto
+  prefilter_margin: 0.10 # la fraccion de la etapa 1 (celda de 640 m desalineada) se filtra a umbral-0.10; el umbral real se aplica sobre la huella exacta
+  seasons: # hemisferio sur; los meses se evaluan dentro de la ventana imagery
+    DEF: [12, 1, 2]
+    MAM: [3, 4, 5]
+    JJA: [6, 7, 8]
+    SON: [9, 10, 11]
+  on_season_unavailable: "reassign_to_least_represented" # nunca relajar el umbral de nubes
+
+extraction:
+  pilot_rank_max: 5 # piloto = rank 1..5 de los principales de cada region x clase
+  retries: 4 # solo errores transitorios de Earth Engine
+
+review:
+  # aceptado: ok | ambiguous_label ; rechazado: el resto (province_cap = excede el tope provincial; no es un motivo de calidad)
+  reason_codes: [ok, ambiguous_label, cloud_haze, shadow, mixed_cover, label_mismatch, water_dominates, nodata_edge, province_cap, other]
+  cloud_reasons: [cloud_haze, shadow]
+  # Regla fijada antes del piloto: si mas del 10 % de los parches revisados se rechaza por nube/bruma/sombra,
+  # subir min_clear_score a 0.65 y repetir el piloto. Se basa en la revision humana, no en ningun modelo.
+  cloud_rejection_rate_trigger: 0.10
+  cloud_score_retry_threshold: 0.65
+
+storage:
+  patch_format: "GeoTIFF"
+  metadata_csv: "data/metadata/patch_manifest.csv"
+  candidates_csv: "data/metadata/candidates.csv"
+  review_csv: "data/metadata/review.csv"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  reports_dir: "outputs/reports"
+  logs_dir: "outputs/logs"
+
+quality:
+  require_human_review: true
+  reject_if_missing_bands: true
+  reject_if_invalid_pixels: true
+  prevent_duplicate_patches: true
+  keep_failed_records: true
+  allow_overwrite: false

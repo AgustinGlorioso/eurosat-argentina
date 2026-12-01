@@ -1,0 +1,12 @@
+earthengine-api
+shapely>=2.0
+pyproj>=3.6
+rasterio
+pyyaml
+numpy
+pandas
+scipy
+matplotlib
+requests
+contextily
+pytest

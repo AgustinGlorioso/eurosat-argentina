@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos y pesos: no se versionan por tamaño
+data/
+*.npy
+*.pt
+*.tif

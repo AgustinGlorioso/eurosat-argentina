@@ -1,0 +1,52 @@
+{
+  "version": "regions_v2",
+  "crs": "EPSG:4326",
+  "inner_buffer_m": 600,
+  "simplify_tolerance_m": 100,
+  "patch_half_diagonal_m": 452.55,
+  "regions": {
+    "Buenos_Aires": {
+      "id": "Buenos_Aires",
+      "raw_files": {
+        "BuenosAires.json": "70c81a2724aa89dacbac162820e27b13573a54d8d0cb98e70f5ccbab49ba83a7",
+        "CABA.json": "e48445e65b21f3dae31f402909133d443c634fb5736a2e7c580a9da47f36e1e7"
+      },
+      "provinces": {
+        "06": "Buenos Aires",
+        "02": "Ciudad Autónoma de Buenos Aires"
+      },
+      "pending_provinces": [],
+      "area_km2": 306267.5,
+      "sum_province_area_km2": 306267.5,
+      "sampling_area_km2": 304160.5,
+      "vertices_region": 370859,
+      "vertices_sampling": 1619,
+      "measured_margin_m": 500.0,
+      "sampling_file": "Buenos_Aires_sampling.geojson",
+      "sampling_sha256": "a2d4c96c74fb67bc7878f770646f0b316cc7b3de324a36bc79fe800753b98ce0"
+    },
+    "Litoral": {
+      "id": "Litoral",
+      "raw_files": {
+        "Litoral.json": "200bc86cccca032c172b9996f8025bcd67d60419acebf44616bd2d45c2db9c52"
+      },
+      "provinces": {
+        "22": "Chaco",
+        "18": "Corrientes",
+        "30": "Entre Ríos",
+        "34": "Formosa",
+        "54": "Misiones",
+        "82": "Santa Fe"
+      },
+      "pending_provinces": [],
+      "area_km2": 505975.6,
+      "sum_province_area_km2": 505975.6,
+      "sampling_area_km2": 502381.8,
+      "vertices_region": 82323,
+      "vertices_sampling": 3243,
+      "measured_margin_m": 499.8,
+      "sampling_file": "Litoral_sampling.geojson",
+      "sampling_sha256": "a9e9fcab1c70b56e7d3cb8a1c85cb04092bf3c4e07ef8170ecc0503cb58a79a9"
+    }
+  }
+}

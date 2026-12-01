@@ -1,0 +1,21 @@
+region,clase,candidatos,pasan_umbral,principales_10km,reserva_10km,descargados,aceptados,rechazados,errores,reserva_usada,manuales,objetivo,cumple,nota
+Buenos_Aires,AnnualCrop,1000,887,20,20,20,20,0,0,0,0,20,True,
+Buenos_Aires,Forest,1000,600,20,20,21,20,1,0,1,0,20,True,
+Buenos_Aires,HerbaceousVegetation,1000,802,20,20,25,20,5,0,5,0,20,True,
+Buenos_Aires,Highway,2491,1280,20,20,23,20,3,0,3,0,20,True,
+Buenos_Aires,Industrial,2500,313,15,15,30,20,10,0,10,0,20,True,
+Buenos_Aires,Pasture,1000,389,20,20,20,20,0,0,0,0,20,True,
+Buenos_Aires,PermanentCrop,11,5,3,0,3,3,0,0,0,0,3,True,cuota reconocida
+Buenos_Aires,Residential,2500,1704,20,20,23,20,3,0,3,0,20,True,
+Buenos_Aires,River,2500,426,20,20,24,20,4,0,4,0,20,True,
+Buenos_Aires,SeaLake,478,32,20,7,21,20,1,0,1,0,20,True,
+Litoral,AnnualCrop,1000,889,20,20,21,20,1,0,1,0,20,True,
+Litoral,Forest,1000,828,20,20,24,20,4,0,4,0,20,True,
+Litoral,HerbaceousVegetation,1000,859,20,20,29,20,9,0,9,0,20,True,
+Litoral,Highway,1049,741,20,7,22,20,2,0,2,0,20,True,
+Litoral,Industrial,2500,101,15,16,30,20,10,0,10,0,20,True,
+Litoral,Pasture,1000,711,20,20,26,20,6,0,6,0,20,True,
+Litoral,PermanentCrop,1000,466,20,20,26,20,6,0,6,0,20,True,
+Litoral,Residential,2496,1061,20,20,21,20,1,0,2,0,20,True,
+Litoral,River,2500,369,20,20,23,20,3,0,3,0,20,True,
+Litoral,SeaLake,1164,19,18,0,22,18,4,0,0,4,18,True,cuota reconocida

@@ -1,0 +1,58 @@
+region_id,class_name,province_name,aceptados
+Buenos_Aires,AnnualCrop,Buenos Aires,20
+Buenos_Aires,Forest,Buenos Aires,20
+Buenos_Aires,HerbaceousVegetation,Buenos Aires,20
+Buenos_Aires,Highway,Buenos Aires,20
+Buenos_Aires,Industrial,Buenos Aires,19
+Buenos_Aires,Industrial,Ciudad Autónoma de Buenos Aires,1
+Buenos_Aires,Pasture,Buenos Aires,20
+Buenos_Aires,PermanentCrop,Buenos Aires,3
+Buenos_Aires,Residential,Buenos Aires,19
+Buenos_Aires,Residential,Ciudad Autónoma de Buenos Aires,1
+Buenos_Aires,River,Buenos Aires,19
+Buenos_Aires,River,Ciudad Autónoma de Buenos Aires,1
+Buenos_Aires,SeaLake,Buenos Aires,20
+Litoral,AnnualCrop,Chaco,3
+Litoral,AnnualCrop,Corrientes,1
+Litoral,AnnualCrop,Entre Ríos,6
+Litoral,AnnualCrop,Formosa,1
+Litoral,AnnualCrop,Santa Fe,9
+Litoral,Forest,Chaco,6
+Litoral,Forest,Entre Ríos,2
+Litoral,Forest,Formosa,5
+Litoral,Forest,Misiones,1
+Litoral,Forest,Santa Fe,6
+Litoral,HerbaceousVegetation,Chaco,1
+Litoral,HerbaceousVegetation,Corrientes,9
+Litoral,HerbaceousVegetation,Entre Ríos,4
+Litoral,HerbaceousVegetation,Formosa,1
+Litoral,HerbaceousVegetation,Santa Fe,5
+Litoral,Highway,Santa Fe,20
+Litoral,Industrial,Chaco,3
+Litoral,Industrial,Corrientes,1
+Litoral,Industrial,Entre Ríos,5
+Litoral,Industrial,Misiones,1
+Litoral,Industrial,Santa Fe,10
+Litoral,Pasture,Chaco,3
+Litoral,Pasture,Corrientes,3
+Litoral,Pasture,Formosa,3
+Litoral,Pasture,Misiones,1
+Litoral,Pasture,Santa Fe,10
+Litoral,PermanentCrop,Corrientes,7
+Litoral,PermanentCrop,Entre Ríos,3
+Litoral,PermanentCrop,Misiones,10
+Litoral,Residential,Chaco,2
+Litoral,Residential,Corrientes,3
+Litoral,Residential,Entre Ríos,3
+Litoral,Residential,Formosa,1
+Litoral,Residential,Misiones,3
+Litoral,Residential,Santa Fe,8
+Litoral,River,Chaco,2
+Litoral,River,Corrientes,4
+Litoral,River,Entre Ríos,7
+Litoral,River,Formosa,2
+Litoral,River,Misiones,1
+Litoral,River,Santa Fe,4
+Litoral,SeaLake,Corrientes,9
+Litoral,SeaLake,Entre Ríos,1
+Litoral,SeaLake,Santa Fe,8
