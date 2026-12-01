@@ -38,7 +38,8 @@ El pipeline de extracción es reanudable e idempotente, guarda la trazabilidad d
 ## Estructura
 
 ```
-notebooks/Resumen.ipynb    Informe completo: datos, modelos, resultados, calibración y ajuste fino
+Resumen.ipynb              Informe completo: datos, modelos, resultados, calibración y ajuste fino
+notebooks/                 Los experimentos, en orden: EDA, CNN, RegNet, aumentación, ensambles, calibración y ajuste fino
 resultados/                Tablas de métricas (ensambles, por clase, calibración, ajuste fino)
 dataset_argentino/
 ├── notebooks/             Las 20 iteraciones de la extracción en Colab, del primer prototipo al dataset final
@@ -49,6 +50,21 @@ dataset_argentino/
 ├── docs/                  Protocolo de datos, criterios de selección e historial de versiones del dataset
 └── outputs/reports/       Mapa final, embudo de selección y chequeos de compatibilidad con EuroSAT
 ```
+
+## Los experimentos
+
+Cada notebook de `notebooks/` responde una pregunta y guarda sus resultados para el siguiente:
+
+| Notebook | Pregunta |
+|---|---|
+| `01_eda_eurosat`, `02_eda_argentina` | ¿Cómo son los datos y cuánto se parecen Europa y Argentina? |
+| `03_modelo_base`, `04_modelos_nuevos` | ¿Qué CNN propia funciona mejor? Cambios de a uno: BatchNorm, Dropout, promedio global, más o menos filtros |
+| `04_regnet` | ¿Ayuda el *transfer learning*? RegNet desde cero, congelada y con fine-tune |
+| `05_aumentacion_espectral` | ¿La aumentación espectral mejora la generalización a Argentina? |
+| `06_ensamble`, `09_ensamble_final` | Ensambles de 5 semillas y modelo final CNN + RegNet |
+| `05_calibracion`, `07_calibracion` | ¿El modelo sabe cuándo se equivoca? Calibración, MC-Dropout e incertidumbre |
+| `08_robustez_subgrupos`, `11_analisis_por_region` | Robustez ante imágenes alteradas y resultados por clase, subgrupo y región |
+| `10_ajuste_fino_argentina`, `10b_ajuste_fino_regnet` | ¿Cuánto mejora con un poco de dato local? |
 
 ## Cómo se armó el dataset
 
@@ -67,7 +83,7 @@ El historial detallado de cada versión del dataset está en [`docs/DATASET_CHAN
 
 ## Cómo usarlo
 
-**El informe.** `notebooks/Resumen.ipynb` se puede leer directamente en GitHub con todas sus salidas. Para volver a ejecutarlo hacen falta los datos empaquetados y las predicciones de cada modelo, que no están en el repositorio por su tamaño (≈ 1 GB).
+**El informe.** [`Resumen.ipynb`](Resumen.ipynb) se puede leer directamente en GitHub con todas sus salidas. Para volver a ejecutarlo hacen falta los datos empaquetados y las predicciones de cada modelo, que no están en el repositorio por su tamaño (≈ 1 GB).
 
 **El pipeline del dataset.**
 
